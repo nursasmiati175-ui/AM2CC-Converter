@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'AM2CC-Android-Project-CloudBuild.zip'
+      - 'AM2CC-Android-Project-CloudBuild-FIXED.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -q AM2CC-Android-Project-CloudBuild.zip -d source
+          unzip -q AM2CC-Android-Project-CloudBuild-FIXED.zip -d source
 
           PROJECT_DIR=$(find source -type f \( \
             -name settings.gradle \
@@ -31,7 +31,6 @@ jobs:
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project directory: $PROJECT_DIR"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -42,7 +41,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools
+          packages: 'platform-tools, platforms;android-35, build-tools;35.0.0'
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -50,13 +49,11 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: |
-          gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
+        run: gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
 
       - name: Prepare APK
         run: |
           mkdir -p output
-
           find "$PROJECT_DIR/app/build/outputs/apk" \
             -type f -name '*.apk' -exec cp {} output/ \;
 
